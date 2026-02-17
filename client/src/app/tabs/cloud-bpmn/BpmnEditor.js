@@ -433,6 +433,7 @@ export class BpmnEditor extends CachedComponent {
       canvasFocused,
       close: true,
       copy: selectionIncludesShapes,
+      copyAsImage: selectionIncludesShapes,
       cut: selectionIncludesShapes,
       duplicate: canvasFocused && selectionIncludesShapes,
       createElement: canvasFocused,
