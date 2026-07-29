@@ -2756,7 +2756,7 @@ describe('<App>', function() {
 
       const tab = openedTabs[0];
 
-      const lastModified = new Date().getMilliseconds();
+      const lastModified = Date.now();
 
       updateFileStats(tab.file, { lastModified }, fileSystem);
 
@@ -2990,7 +2990,7 @@ describe('<App>', function() {
 
       await waitFor(() => expect(app.isDirty(tab)).to.be.true);
 
-      const lastModified = new Date().getMilliseconds();
+      const lastModified = Date.now();
 
       updateFileStats(tab.file, { lastModified }, fileSystem);
 
