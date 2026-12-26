@@ -19,6 +19,7 @@ The first Operaton Modeler release is being prepared. It has not been published.
 * Prepared Operaton ad-hoc subprocess properties for engine PR [#3207](https://github.com/operaton/operaton/pull/3207) behind the disabled-by-default `enable-ad-hoc` flag; existing settings survive saves with the flag disabled.
 * Omitted restricted-variable extensions and additional Fluxnova compatibility code.
 * Updated vulnerable dependencies, migrated SVG loading and file discovery, preserved crash-report privacy settings, and removed the CI TLS-validation bypass. Production and plugin audits are clean; the remaining development-only `braces` advisory is documented in the [dependency audit](docs/dependency-audit-2026-10-15.md).
+* Applied the Camunda 7 lint rules to Operaton BPMN diagrams, which were linted with the generic correctness rules only. Missing history time to live is reported again.
 
 ## Upstream release history
 
