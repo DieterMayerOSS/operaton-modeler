@@ -10,6 +10,7 @@ The first Operaton Modeler release is being prepared. It has not been published.
 * Integrated Fluxnova Modeler through upstream `eb719138` (1.3.3), including React 18, Electron 44, Node.js 24 CI, and fixes for clipboard, form properties, and DMN editing.
 * Preserved Operaton XML namespaces, branding, deployment endpoints, and Cockpit links.
 * Fixed the Operaton engine-version override and selected the released 2.1 engine series by default.
+* Applied the Camunda 7 lint rules to Operaton BPMN diagrams, which were linted with the generic correctness rules only. Missing history time to live is reported again.
 * Fixed XML namespace normalization to preserve scripts, documentation, comments, and attribute values.
 * Added Operaton CMMN namespace support, including legacy Camunda imports and save/reopen verification.
 * Fixed Electron 44 opening files in an already running application.
