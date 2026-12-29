@@ -986,7 +986,7 @@ describe('<BpmnEditor>', function() {
         // then
         const { contextMenu } = changedSpy.lastCall.args[0];
 
-        expect(contextMenu.map(e => e.action)).to.eql([ 'copy', 'cut', 'paste' ]);
+        expect(contextMenu.map(e => e.action)).to.eql([ 'copy', 'copySelectionAsImage', 'cut', 'paste' ]);
       });
 
     });
