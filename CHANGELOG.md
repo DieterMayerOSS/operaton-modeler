@@ -18,6 +18,7 @@ The first Operaton Modeler release is being prepared. It has not been published.
 * Added auto-save of previously saved files when switching tabs or leaving the application; app dialogs and discarded changes are not auto-saved (ported from Camunda Modeler 5.44 and follow-up fixes). Start the modeler with `--disable-auto-save` to turn it off.
 * Added cut (Ctrl+X, also in the context menu) and duplicate (Ctrl+D) for BPMN elements; copy, cut and duplicate are disabled for connection-only selections (ported from Camunda Modeler 5.44/5.45).
 * Added copy selection as image (Ctrl+Shift+C), toggle grid (Ctrl+G) for BPMN and DMN, "Copy File Path" in the tab context menu, and a complete list of keyboard shortcuts (ported from Camunda Modeler 5.44 to 5.52).
+* Files changed outside the modeler are now reloaded without prompting if the tab has no unsaved changes; background tabs pick up the new contents when re-activated (ported from Camunda Modeler 5.44).
 * Updated the forum and privacy-policy links to Operaton.
 * Updated bpmn-io libraries to fix the published moddle-xml, diagram-js, dmn-js and form-js security advisories: `dmn-js` 18.2, `camunda-dmn-js` 4.1, `diagram-js` 15.30, `@bpmn-io/form-js` 1.26, `bpmn-moddle` 10.4 and `dmn-moddle` 12.3 (`moddle-xml` 13). The legacy CMMN editor still bundles `moddle-xml` 7.5, as `cmmn-moddle` has no maintained release.
 * Replaced inherited application icons with the official Operaton logo for macOS, Windows and Linux, including desktop registration and window icons.
