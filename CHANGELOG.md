@@ -14,6 +14,7 @@ The first Operaton Modeler release is being prepared. It has not been published.
 * Added Operaton CMMN namespace support, including legacy Camunda imports and save/reopen verification.
 * Fixed Electron 44 opening files in an already running application.
 * Added auto-save of previously saved files when switching tabs or leaving the application; app dialogs and discarded changes are not auto-saved (ported from Camunda Modeler 5.44 and follow-up fixes). Start the modeler with `--disable-auto-save` to turn it off.
+* Files changed outside the modeler are now reloaded without prompting if the tab has no unsaved changes; background tabs pick up the new contents when re-activated (ported from Camunda Modeler 5.44).
 * Updated the forum and privacy-policy links to Operaton.
 * Replaced inherited application icons with the official Operaton logo for macOS, Windows and Linux, including desktop registration and window icons.
 * Prepared Operaton ad-hoc subprocess properties for engine PR [#3207](https://github.com/operaton/operaton/pull/3207) behind the disabled-by-default `enable-ad-hoc` flag; existing settings survive saves with the flag disabled.
