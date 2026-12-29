@@ -1157,6 +1157,245 @@ describe('<App>', function() {
   });
 
 
+  describe('auto-save', function() {
+
+    let app,
+        dialog,
+        fileSystem,
+        writeFileSpy;
+
+    beforeEach(function() {
+
+      // given
+      dialog = new Dialog();
+      fileSystem = new FileSystem();
+
+      writeFileSpy = spy(fileSystem, 'writeFile');
+
+      app = (createApp({
+        globals: {
+          dialog,
+          fileSystem
+        }
+      })).app;
+    });
+
+    afterEach(sinon.restore);
+
+
+    it('should auto-save dirty tab with existing path', async function() {
+
+      // given
+      const file = createFile('diagram_1.bpmn');
+      const [ tab ] = await app.openFiles([ file ]);
+
+      // mark as dirty
+      app.state.dirtyTabs = { ...app.setDirty(tab).dirtyTabs };
+
+      // when
+      await app.autoSave(tab);
+
+      // then
+      expect(writeFileSpy).to.have.been.calledOnce;
+    });
+
+
+    it('should NOT auto-save clean tab', async function() {
+
+      // given
+      const file = createFile('diagram_1.bpmn');
+      await app.openFiles([ file ]);
+
+      const { activeTab } = app.state;
+
+      // when
+      await app.autoSave(activeTab);
+
+      // then
+      expect(writeFileSpy).not.to.have.been.called;
+    });
+
+
+    it('should NOT auto-save new tab without path', async function() {
+
+      // given
+      const tab = await app.createDiagram('bpmn');
+
+      // mark as dirty
+      app.state.dirtyTabs = { ...app.setDirty(tab).dirtyTabs };
+
+      // when
+      await app.autoSave(tab);
+
+      // then
+      // Should NOT write file because new files haven't been saved yet
+      expect(writeFileSpy).not.to.have.been.called;
+    });
+
+
+    it('should NOT auto-save empty tab', async function() {
+
+      // given
+      const { activeTab } = app.state;
+
+      // assume
+      expect(app.isEmptyTab(activeTab)).to.be.true;
+
+      // when
+      await app.autoSave(activeTab);
+
+      // then
+      expect(writeFileSpy).not.to.have.been.called;
+    });
+
+
+    it('should auto-save previous tab on tab switch', async function() {
+
+      // given
+      const file1 = createFile('diagram_1.bpmn');
+      const file2 = createFile('diagram_2.bpmn');
+
+      const [ tab1, tab2 ] = await app.openFiles([ file1, file2 ]);
+
+      // switch to tab1 and mark it as dirty
+      await app.selectTab(tab1);
+      app.state.dirtyTabs = { ...app.setDirty(tab1).dirtyTabs };
+
+      // when: switch to tab2
+      await app.selectTab(tab2);
+
+      // then: should have auto-saved tab1
+      expect(writeFileSpy).to.have.been.calledOnce;
+    });
+
+
+    it('should auto-save previous tab on tab show', async function() {
+
+      // given
+      const file1 = createFile('diagram_1.bpmn');
+      const file2 = createFile('diagram_2.bpmn');
+
+      const [ tab1, tab2 ] = await app.openFiles([ file1, file2 ]);
+
+      // show tab1 and mark it as dirty
+      await app.showTab(tab1);
+      app.state.dirtyTabs = { ...app.setDirty(tab1).dirtyTabs };
+
+      // when: show tab2
+      await app.showTab(tab2);
+
+      // then: should have auto-saved tab1
+      expect(writeFileSpy).to.have.been.calledOnce;
+    });
+
+
+    it('should NOT auto-save unsaved tab on tab switch', async function() {
+
+      // given
+      const file1 = createFile('diagram_1.bpmn');
+
+      await app.openFiles([ file1 ]);
+
+      const newTab = await app.createDiagram('bpmn');
+
+      // mark new tab as dirty
+      app.state.dirtyTabs = { ...app.setDirty(newTab).dirtyTabs };
+
+      // when: switch to another tab
+      await app.selectTab(app.state.tabs[0]);
+
+      // then: should NOT have auto-saved new tab
+      expect(writeFileSpy).not.to.have.been.called;
+    });
+
+
+    it('should NOT auto-save discarded tab on close', async function() {
+
+      // given
+      const file = createFile('diagram_1.bpmn');
+      const [ tab ] = await app.openFiles([ file ]);
+
+      // mark as dirty
+      app.setState(app.setDirty(tab));
+      await waitFor(() => expect(app.isDirty(tab)).to.be.true);
+
+      // user chooses to discard the unsaved changes when closing
+      dialog.setShowCloseFileDialogResponse({ button: 'discard' });
+
+      // when
+      await app.closeTab(tab);
+
+      // then: the discarded changes must NOT be written back to the file
+      expect(writeFileSpy).not.to.have.been.called;
+    });
+
+
+    it('should handle auto-save on window blur', async function() {
+
+      // given
+      const file = createFile('diagram_1.bpmn');
+      const [ tab ] = await app.openFiles([ file ]);
+
+      // mark as dirty
+      app.state.dirtyTabs = { ...app.setDirty(tab).dirtyTabs };
+
+      // when
+      await app.triggerAction('window-blurred');
+
+      // then
+      expect(writeFileSpy).to.have.been.calledOnce;
+    });
+
+
+    it('should NOT auto-save on window blur while a dialog is open', async function() {
+
+      // given
+      const file = createFile('diagram_1.bpmn');
+      const [ tab ] = await app.openFiles([ file ]);
+
+      // mark as dirty
+      app.setState(app.setDirty(tab));
+      await waitFor(() => expect(app.isDirty(tab)).to.be.true);
+
+      // a dialog opened by the app is blurring the window
+      dialog.isDialogOpen = () => true;
+
+      // when
+      await app.triggerAction('window-blurred');
+
+      // then
+      expect(writeFileSpy).not.to.have.been.called;
+    });
+
+
+    it('should show notification on auto-save error', async function() {
+
+      // given
+      const file = createFile('diagram_1.bpmn');
+      const [ tab ] = await app.openFiles([ file ]);
+
+      // mark as dirty
+      app.state.dirtyTabs = { ...app.setDirty(tab).dirtyTabs };
+
+      const err = new Error('write failed');
+      fileSystem.setWriteFileResponse(Promise.reject(err));
+
+      const displayNotificationSpy = spy(app, 'displayNotification');
+
+      // when
+      await app.autoSave(tab);
+
+      // then
+      expect(displayNotificationSpy).to.have.been.calledOnce;
+      expect(displayNotificationSpy).to.have.been.calledWithMatch({
+        type: 'error',
+        title: 'Auto-save failed'
+      });
+    });
+
+  });
+
+
   describe('tab exporting', function() {
 
     let app,
@@ -2594,6 +2833,49 @@ describe('<App>', function() {
 
       // then
       expect(checkFileChangedSpy).to.have.been.calledOnce;
+    });
+
+
+    it('should check for changes on window focus', async function() {
+
+      // given
+      const { app } = createApp({
+        globals: { fileSystem }
+      });
+
+      await app.openFiles([ file1 ]);
+
+      const checkFileChangedSpy = spy(app, 'checkFileChanged');
+
+      // when
+      await app.triggerAction('window-focused');
+
+      // then
+      expect(checkFileChangedSpy).to.have.been.called;
+    });
+
+
+    it('should NOT check for changes on window focus while a dialog is open', async function() {
+
+      // given
+      const dialog = new Dialog();
+
+      const { app } = createApp({
+        globals: { dialog, fileSystem }
+      });
+
+      await app.openFiles([ file1 ]);
+
+      const checkFileChangedSpy = spy(app, 'checkFileChanged');
+
+      // a dialog opened by the app is (re-)focusing the window
+      dialog.isDialogOpen = () => true;
+
+      // when
+      await app.triggerAction('window-focused');
+
+      // then
+      expect(checkFileChangedSpy).to.not.have.been.called;
     });
 
   });
