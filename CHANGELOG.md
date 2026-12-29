@@ -15,6 +15,7 @@ The first Operaton Modeler release is being prepared. It has not been published.
 * Added Operaton CMMN namespace support, including legacy Camunda imports and save/reopen verification.
 * Fixed Electron 44 opening files in an already running application.
 * Added cut (Ctrl+X, also in the context menu) and duplicate (Ctrl+D) for BPMN elements; copy, cut and duplicate are disabled for connection-only selections (ported from Camunda Modeler 5.44/5.45).
+* Added copy selection as image (Ctrl+Shift+C), toggle grid (Ctrl+G) for BPMN and DMN, "Copy File Path" in the tab context menu, and a complete list of keyboard shortcuts (ported from Camunda Modeler 5.44 to 5.52).
 * Updated the forum and privacy-policy links to Operaton.
 * Replaced inherited application icons with the official Operaton logo for macOS, Windows and Linux, including desktop registration and window icons.
 * Prepared Operaton ad-hoc subprocess properties for engine PR [#3207](https://github.com/operaton/operaton/pull/3207) behind the disabled-by-default `enable-ad-hoc` flag; existing settings survive saves with the flag disabled.
