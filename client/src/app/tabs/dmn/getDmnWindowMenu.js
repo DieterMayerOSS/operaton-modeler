@@ -8,10 +8,15 @@
  * except in compliance with the MIT License.
  */
 
+import {
+  getGridMenuEntries as getGridEntries
+} from '../util/grid';
+
 export default function getBpmnWindowMenu(state) {
   return [
     ...getZoomEntries(state),
     ...getPropertiesPanelEntries(state),
+    ...getGridEntries(state),
     ...getOverviewEntries(state)
   ];
 }

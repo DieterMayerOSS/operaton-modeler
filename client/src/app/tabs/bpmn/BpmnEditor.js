@@ -46,6 +46,8 @@ import applyDefaultTemplates from '../bpmn-shared/modeler/features/apply-default
 
 import configureModeler from '../bpmn-shared/util/configure';
 
+import { GridBehavior } from '../util/grid';
+
 import Metadata from '../../../util/Metadata';
 
 import {
@@ -114,6 +116,10 @@ export class BpmnEditor extends CachedComponent {
       setCached: (state) => this.setCached(state)
     });
 
+    this.gridBehavior = new GridBehavior({
+      getDiagram: () => this.getModeler()
+    });
+
     this.handleResize = debounce(this.handleResize);
 
     this.handleLintingDebounced = debounce(this.handleLinting.bind(this));
@@ -136,9 +142,9 @@ export class BpmnEditor extends CachedComponent {
 
     const minimap = modeler.get('minimap');
 
-    if (layout.minimap) {
-      minimap.toggle(layout.minimap && !!layout.minimap.open);
-    }
+    minimap.toggle(layout.minimap?.open === true);
+
+    this.gridBehavior.update(layout);
 
     const propertiesPanel = modeler.get('propertiesPanel');
 
@@ -203,6 +209,8 @@ export class BpmnEditor extends CachedComponent {
 
       propertiesPanel.setLayout(this.props.layout.propertiesPanel);
     }
+
+    this.gridBehavior.checkUpdate(prevProps.layout, layout);
   }
 
   listen(fn) {
@@ -407,6 +415,7 @@ export class BpmnEditor extends CachedComponent {
       canvasFocused,
       close: true,
       copy: selectionIncludesShapes,
+      copyAsImage: selectionIncludesShapes,
       cut: selectionIncludesShapes,
       duplicate: canvasFocused && selectionIncludesShapes,
       createElement: canvasFocused,
@@ -427,6 +436,7 @@ export class BpmnEditor extends CachedComponent {
       paste: true,
       platform: 'platform',
       propertiesPanel: true,
+      grid: this.gridBehavior.hasGrid(),
       redo: canvasFocused && commandStack.canRedo(),
       removeSelected: canvasFocused && !!selectionLength,
       replaceElement: canvasFocused && selectionLength == 1,
@@ -652,6 +662,10 @@ export class BpmnEditor extends CachedComponent {
 
     if (action === 'resize') {
       return this.handleResize();
+    }
+
+    if (action === 'toggleGrid') {
+      return this.gridBehavior.toggleGrid(layout, this.handleLayoutChange);
     }
 
     if (action === 'toggleProperties') {

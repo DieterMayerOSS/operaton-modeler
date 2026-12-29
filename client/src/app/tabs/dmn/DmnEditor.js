@@ -72,6 +72,8 @@ import {
 } from '../util/operatonConversion';
 import { normalizeOperatonXml } from '../../../util/operatonXml';
 
+import { GridBehavior } from '../util/grid';
+
 const EXPORT_AS = [ 'png', 'jpeg', 'svg' ];
 
 const NAMESPACE_URL_DMN11 = 'http://www.omg.org/spec/DMN/20151101/dmn.xsd',
@@ -97,6 +99,10 @@ export class DmnEditor extends CachedComponent {
     this.propertiesPanelRef = React.createRef();
 
     this.handleResize = debounce(this.handleResize);
+
+    this.gridBehavior = new GridBehavior({
+      getDiagram: () => this.getModeler()?.getActiveViewer()
+    });
 
     this.engineProfile = new EngineProfileHelper({
       get: () => {
@@ -149,6 +155,9 @@ export class DmnEditor extends CachedComponent {
       }
     }
 
+    // grid may not be available, depending on the editor
+    activeViewer && activeViewer.get('grid', false)?.toggle(this.props.layout?.grid?.visible !== false);
+
     this._updateOverview();
 
     this.checkImport();
@@ -180,6 +189,8 @@ export class DmnEditor extends CachedComponent {
 
       modeler._emit('overviewOpen');
     }
+
+    this.gridBehavior.checkUpdate(prevProps.layout, this.props.layout);
 
     if (isCachedStateChange(prevProps, this.props)) {
       this.handleChanged();
@@ -343,6 +354,8 @@ export class DmnEditor extends CachedComponent {
       }
     }
 
+    this.gridBehavior.update(this.props.layout);
+
     // attach or detach overview — handled by componentDidUpdate via _updateOverview()
 
     // must be called last
@@ -399,6 +412,7 @@ export class DmnEditor extends CachedComponent {
       inputActive,
       overview: hasOverview,
       paste: false,
+      grid: this.gridBehavior.hasGrid(),
       platform: 'platform',
       propertiesPanel: hasPropertiesPanel,
       redo: commandStack.canRedo(),
@@ -714,6 +728,10 @@ export class DmnEditor extends CachedComponent {
 
     if (action === 'resize') {
       return this.handleResize();
+    }
+
+    if (action === 'toggleGrid') {
+      return this.gridBehavior.toggleGrid(layout, handleLayoutChange);
     }
 
     if (action === 'toggleProperties') {

@@ -1269,7 +1269,8 @@ export class App extends PureComponent {
 
     if (
       tabState !== prevState.tabState ||
-      recentTabs !== prevState.recentTabs
+      recentTabs !== prevState.recentTabs ||
+      tabs !== prevState.tabs
     ) {
       this.updateMenu(tabState);
     }
@@ -1847,6 +1848,10 @@ export class App extends PureComponent {
     return Promise.reject(new Error('cannot open file explorer: tab not found or no path'));
   };
 
+  copyFilePath = (filePath) => {
+    return this.getGlobal('systemClipboard').writeText({ text: filePath });
+  };
+
   reopenLastTab = () => {
 
     const lastTab = this.closedTabs.pop();
@@ -2122,6 +2127,10 @@ export class App extends PureComponent {
 
     if (action === 'reveal-tab') {
       return this.revealTabInFileExplorer(t => options && t.id === options.tabId);
+    }
+
+    if (action === 'copy-file-path') {
+      return this.copyFilePath(options.filePath);
     }
 
     if (action === 'show-shortcuts') {
