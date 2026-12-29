@@ -68,11 +68,6 @@ export default function(platform) {
           binding: keyboardBinding('W', modifierKey)
         },
         {
-          id: 'settings',
-          label: 'Settings',
-          binding: keyboardBinding(',', modifierKey)
-        },
-        {
           id: 'quit',
           label: 'Quit',
           binding: keyboardBinding('Q', modifierKey)
@@ -220,11 +215,6 @@ export default function(platform) {
           id: 'toggleProperties',
           label: 'Toggle Properties Panel',
           binding: keyboardBinding('P', modifierKey)
-        },
-        {
-          id: 'toggleVariables',
-          label: 'Toggle Variables Panel',
-          binding: keyboardBinding('Alt + P', modifierKey)
         },
         {
           id: 'toggleBottomPanel',
