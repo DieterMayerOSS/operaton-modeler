@@ -18,9 +18,9 @@ with the real modelers (`npm run bpmn-io-modelers:test`).
 | Model | Import | Round trip |
 |-------|--------|------------|
 | A.1.0 – A.3.0, A.4.1 | ✔ | ✔ |
-| A.4.0 | ✔ | ✖ save fails: lanes drawn on the collaboration without a participant |
+| A.4.0 | ✔ | ✖ save fails: lanes drawn on the collaboration without a participant (bpmn-io/bpmn-js#2545) |
 | B.1.0, B.2.0 | ✔ | ✔ |
-| C.1.0, C.1.1 | ✔ | ✖ save fails: `camunda` prefix bound to the Activiti namespace |
+| C.1.0, C.1.1 | ✔ | ✖ save fails: `camunda` prefix bound to the Activiti namespace (bpmn-io/moddle-xml#87) |
 | C.2.0 – C.10.0 | ✔ | ✔ |
 
 Known differences that the round trip check tolerates:

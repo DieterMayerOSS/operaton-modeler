@@ -44,12 +44,14 @@ const KNOWN_IMPORT_WARNINGS = {
  *
  * C.1.0 and C.1.1 bind the `camunda` prefix to the Activiti namespace
  * (http://activiti.org/bpmn). The Camunda 7 moddle extension owns that prefix,
- * so exporting extension elements of the Activiti namespace fails. This happens
- * with camunda-bpmn-js as well; plain bpmn-js is not affected.
+ * so moddle-xml renames the foreign elements to `ns0:*` on import, but keeps the
+ * declaration as `xmlns:camunda`; export then cannot resolve `ns0`.
+ * Upstream issue: bpmn-io/moddle-xml#87.
  *
  * A.4.0 draws the lanes of a process directly on the collaboration, without a
  * participant. Moving the diagram to the origin on save makes bpmn-js look up
  * the lane set of the collaboration, which fails.
+ * Upstream fix: bpmn-io/bpmn-js#2545.
  */
 const KNOWN_EXPORT_ERRORS = {
   'A.4.0': /Cannot read properties of undefined \(reading '0'\)/,
